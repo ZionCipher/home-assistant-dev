@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from chip.clusters import Objects as clusters
-from matter_server.client.models.device_types import OnOffPlugInUnit
+from matter_server.client.models.device_types import ContactSensor, OnOffPlugInUnit
 from matter_server.common.custom_clusters import EveCluster
 
 from homeassistant.config_entries import ConfigEntry
@@ -27,9 +27,10 @@ if TYPE_CHECKING:
     from .models import MatterEntityInfo
 
 
-# Output device types whose named sibling endpoints split into child devices.
+# Device types whose named sibling endpoints split into child devices.
 # Limited to the types we have multi-endpoint fixtures for.
 CHILD_DEVICE_TYPES: set[type[DeviceType]] = {
+    ContactSensor,
     OnOffPlugInUnit,
 }
 

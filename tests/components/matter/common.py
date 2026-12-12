@@ -80,6 +80,7 @@ FIXTURES = [
     "mock_closure_shutter",
     "mock_closure_tilt_only",
     "mock_closure_venetian_blinds",
+    "mock_contact_sensor_multi",
     "mock_cooktop",
     "mock_dimmable_light",
     "mock_dimmable_plugin_unit",

@@ -29,6 +29,8 @@ from .common import snapshot_matter_devices
         # A window covering plus two Generic Switch endpoints, carrying semantic
         # tags.
         "aqara_shutter_switch_h2",
+        # Two Contact Sensor endpoints told apart by semantic tags.
+        "mock_contact_sensor_multi",
         # Bridges: bridged devices are separate HA devices linked via via_device.
         "mock_composed_bridge",
         "fritz_bridge",

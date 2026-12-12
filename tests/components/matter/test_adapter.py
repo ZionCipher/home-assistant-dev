@@ -9,7 +9,11 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant.components.matter.adapter import get_suggested_area
 from homeassistant.components.matter.const import DOMAIN, ID_TYPE_DEVICE_ID
-from homeassistant.components.matter.helpers import get_child_device_id, get_device_id
+from homeassistant.components.matter.helpers import (
+    get_child_device_id,
+    get_child_device_identifier,
+    get_device_id,
+)
 from homeassistant.components.matter.semantic_tags import (
     POSITION_BOTTOM,
     POSITION_LEFT,
@@ -213,6 +217,58 @@ async def test_endpoint_child_devices_literal_names(
     assert switch_entry.device_id == next(
         child.id for child in children if child.name == "Garden"
     )
+
+
+@pytest.mark.parametrize("node_fixture", ["mock_contact_sensor_multi"])
+@pytest.mark.parametrize(
+    ("attributes", "names"),
+    [
+        # Common Position tags, as in the fixture.
+        ({}, {1: "Left", 2: "Right"}),
+        # Free text labels of manufacturer namespace tags.
+        (
+            {
+                "1/29/4": [{"0": 65521, "1": 0, "2": 0, "3": "Front door"}],
+                "2/29/4": [{"0": 65521, "1": 0, "2": 1, "3": "Back door"}],
+            },
+            {1: "Front door", 2: "Back door"},
+        ),
+    ],
+)
+async def test_contact_sensor_child_devices(
+    hass: HomeAssistant,
+    matter_client: MagicMock,
+    matter_node: MatterNode,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    names: dict[int, str],
+) -> None:
+    """Test sibling Contact Sensor endpoints split into child devices named by tags."""
+    entry_id = hass.config_entries.async_entries(DOMAIN)[0].entry_id
+    parent = device_registry.async_get_device_by_identifier(
+        identifier_for(matter_client, matter_node, 0), entry_id
+    )
+    assert parent is not None
+
+    children = dr.async_entries_for_parent_device(device_registry, parent.id)
+    assert {child.name for child in children} == set(names.values())
+    for endpoint_id, name in names.items():
+        identifier = get_child_device_identifier(
+            matter_client.server_info, matter_node.endpoints[endpoint_id]
+        )
+        child = next(child for child in children if identifier in child.identifiers)
+        assert child.name == name
+        # The contact sensor entity lives on the child device and is named by it.
+        sensor_entry = next(
+            entry
+            for entry in er.async_entries_for_device(entity_registry, child.id)
+            if entry.domain == "binary_sensor"
+        )
+        assert sensor_entry.original_name is None
+        state = hass.states.get(sensor_entry.entity_id)
+        assert state is not None
+        assert state.attributes["friendly_name"] == name
+        assert state.attributes["device_class"] == "door"
 
 
 @pytest.mark.parametrize("node_fixture", ["eve_energy_20ecn4101"])

@@ -593,6 +593,33 @@
     }),
   })
 # ---
+# name: test_multi_endpoint_device_topology[mock_contact_sensor_multi]
+  dict({
+    '00000000000004D2-00000000000004B3-MatterNodeDevice': dict({
+      'children': dict({
+        '00000000000004D2-00000000000004B3-MatterNodeDevice-1': dict({
+          'entities': dict({
+            'binary_sensor.dual_contact_sensor_left': None,
+            'button.dual_contact_sensor_left_identify': 'Identify',
+          }),
+          'name': 'Left',
+        }),
+        '00000000000004D2-00000000000004B3-MatterNodeDevice-2': dict({
+          'entities': dict({
+            'binary_sensor.dual_contact_sensor_right': None,
+            'button.dual_contact_sensor_right_identify': 'Identify',
+          }),
+          'name': 'Right',
+        }),
+      }),
+      'entities': dict({
+        'sensor.dual_contact_sensor_reboot_count': 'Reboot count',
+      }),
+      'name': 'Dual Contact Sensor',
+      'via_device': None,
+    }),
+  })
+# ---
 # name: test_multi_endpoint_device_topology[nanoleaf_nl77k1]
   dict({
     '00000000000004D2-00000000000003F3-MatterNodeDevice': dict({
